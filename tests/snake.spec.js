@@ -69,6 +69,9 @@ test("game over asks for difficulty again before the next game", async ({ page }
   await expect(page.locator("#message")).toHaveText("GAME OVER");
   await expect(page.locator("#difficulty")).toBeVisible();
   await expect(page.locator("#start")).toHaveText("START");
+  await expect(page.locator("#game-over-title")).toHaveText("GAME OVER");
+  await expect(page.locator("#final-score")).toHaveText("0000");
+  await expect(page.locator("#final-high-score")).toHaveText("0000");
 
   await page.locator('[data-level="low"]').click();
   await expect(page.locator("#difficulty")).toBeHidden();
