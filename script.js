@@ -248,6 +248,11 @@ document.querySelectorAll("[data-level]").forEach(button => {
     difficultyLevel = button.dataset.level;
     baseSpeed = speedLevels[difficultyLevel];
     localStorage.setItem("nokiaSnakeDifficulty", difficultyLevel);
+
+    document.querySelectorAll("[data-level]").forEach(levelButton => {
+      levelButton.classList.toggle("selected", levelButton === button);
+    });
+
     hideDifficulty();
     message.textContent = "PRESS START";
     message.hidden = false;
@@ -272,6 +277,7 @@ startBtn.addEventListener("click", startGame);
 window.addEventListener("blur", () => {
   if (running && !paused) togglePause();
 });
+
 pauseBtn.addEventListener("click", togglePause);
 
 let touchStart = null;
@@ -297,8 +303,9 @@ canvas.addEventListener("touchend", event => {
   }
 }, { passive: true });
 
+pauseBtn.hidden = true;
 resetGame();
-
+runOpeningAnimation();
 
 function drawGameOverFlash() {
   let visible = true;
