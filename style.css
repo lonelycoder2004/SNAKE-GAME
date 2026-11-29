@@ -284,7 +284,17 @@ canvas {
 }
 
 .difficulty span {
-  margin-bottom: 3px;
+  margin-bottom: 5px;
+  font-size: 13px;
+}
+
+.difficulty button[data-level]::before {
+  content: " ";
+}
+
+.difficulty button.selected {
+  background: var(--pixel);
+  color: var(--lcd);
 }
 
 .difficulty button {
@@ -304,12 +314,70 @@ canvas {
   outline: none;
 }
 
-.opening {
-  animation: lcd-opening 900ms steps(3, end);
+.boot-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 7px;
+  background: var(--lcd);
+  color: var(--pixel);
+  animation: boot-screen 1800ms steps(1, end) forwards;
 }
 
-@keyframes lcd-opening {
-  0% { opacity: 0; transform: scaleY(.05); }
-  45% { opacity: 1; transform: scaleY(1); }
-  100% { opacity: 1; transform: scaleY(1); }
+.boot-brand {
+  font: 700 23px Georgia, serif;
+  letter-spacing: 4px;
+  animation: boot-brand 1800ms steps(1, end) forwards;
+}
+
+.boot-model {
+  font: 700 9px monospace;
+  letter-spacing: 2px;
+  opacity: 0;
+  animation: boot-model 1800ms steps(1, end) forwards;
+}
+
+.boot-screen::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 18%;
+  height: 2px;
+  background: var(--pixel);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: boot-bar 1800ms steps(4, end) forwards;
+}
+
+@keyframes boot-screen {
+  0% { opacity: 1; }
+  12% { opacity: 1; }
+  18% { opacity: .15; }
+  24% { opacity: 1; }
+  82% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+
+@keyframes boot-brand {
+  0%, 20% { opacity: 0; transform: scale(.8); }
+  28%, 82% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; }
+}
+
+@keyframes boot-model {
+  0%, 45% { opacity: 0; }
+  52%, 82% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes boot-bar {
+  0%, 45% { transform: scaleX(0); }
+  55% { transform: scaleX(.35); }
+  68% { transform: scaleX(.7); }
+  82% { transform: scaleX(1); }
+  100% { transform: scaleX(1); opacity: 0; }
 }
