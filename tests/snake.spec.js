@@ -61,13 +61,18 @@ test("touch d-pad controls are available and clickable", async ({ page }) => {
   await expect(page.locator("#pause")).toHaveText("PAUSE");
 });
 
-test("restart resets the game after game over", async ({ page }) => {
+test("game over asks for difficulty again before the next game", async ({ page }) => {
   await selectLevel(page, "high");
   await page.locator("#start").click();
 
   await page.waitForTimeout(1800);
-  await expect(page.locator("#start")).toHaveText("RESTART");
   await expect(page.locator("#message")).toHaveText("GAME OVER");
+  await expect(page.locator("#difficulty")).toBeVisible();
+  await expect(page.locator("#start")).toHaveText("START");
+
+  await page.locator('[data-level="low"]').click();
+  await expect(page.locator("#difficulty")).toBeHidden();
+  await expect(page.locator("#message")).toHaveText("PRESS START");
 
   await page.locator("#start").click();
   await expect(page.locator("#start")).toBeHidden();
