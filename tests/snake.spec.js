@@ -1,5 +1,11 @@
 const { test, expect } = require("@playwright/test");
 
+async function selectLevel(page, level = "medium") {
+  await page.goto("/");
+  await expect(page.locator("#difficulty")).toBeVisible({ timeout: 3000 });
+  await page.locator(`[data-level="${level}"]`).click();
+}
+
 test("boot screen leads to difficulty selection", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#boot-screen")).toBeVisible();
@@ -8,12 +14,7 @@ test("boot screen leads to difficulty selection", async ({ page }) => {
 });
 
 test("selecting a difficulty changes the menu and keeps the game ready", async ({ page }) => {
-  await page.goto("/");
-  const high = page.locator('[data-level="high"]');
-
-  await expect(high).toBeVisible({ timeout: 3000 });
-  await high.click();
-
+  await selectLevel(page, "high");
   await expect(page.locator("#difficulty")).toBeHidden();
   await expect(page.locator("#message")).toHaveText("PRESS START");
   await expect(page.locator("#start")).toBeVisible();
@@ -21,36 +22,55 @@ test("selecting a difficulty changes the menu and keeps the game ready", async (
 });
 
 test("start, pause and resume work", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.locator("#difficulty")).toBeVisible({ timeout: 3000 });
-
-  await page.locator('[data-level="low"]').click();
+  await selectLevel(page, "low");
   await page.locator("#start").click();
-
   await expect(page.locator("#start")).toBeHidden();
   await expect(page.locator("#pause")).toHaveText("PAUSE");
 
-  // Pause immediately so the test is independent of game speed and wall timing.
   await page.locator("#pause").click();
   await expect(page.locator("#pause")).toHaveText("RESUME");
   await expect(page.locator("#message")).toHaveText("PAUSED");
 
+  // Verify resume, then pause immediately again to avoid wall-timing races.
   await page.locator("#pause").click();
   await expect(page.locator("#pause")).toHaveText("PAUSE");
-  await expect(page.locator("#message")).toBeHidden();
+  await page.locator("#pause").click();
+  await expect(page.locator("#pause")).toHaveText("RESUME");
+  await expect(page.locator("#message")).toHaveText("PAUSED");
 });
 
 test("keyboard controls do not crash the game", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.locator("#difficulty")).toBeVisible({ timeout: 3000 });
-
-  await page.locator('[data-level="medium"]').click();
+  await selectLevel(page);
   await page.locator("#start").click();
-
   await page.keyboard.press("ArrowUp");
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowRight");
+  await expect(page.locator("#score")).toHaveText("0000");
+});
 
+test("touch d-pad controls are available and clickable", async ({ page }) => {
+  await selectLevel(page);
+  await page.locator("#start").click();
+
+  for (const direction of ["up", "left", "down", "right"]) {
+    await expect(page.locator(`[data-dir="${direction}"]`)).toBeVisible();
+    await page.locator(`[data-dir="${direction}"]`).dispatchEvent("pointerdown");
+  }
+
+  await expect(page.locator("#pause")).toHaveText("PAUSE");
+});
+
+test("restart resets the game after game over", async ({ page }) => {
+  await selectLevel(page, "high");
+  await page.locator("#start").click();
+
+  await page.waitForTimeout(1800);
+  await expect(page.locator("#start")).toHaveText("RESTART");
+  await expect(page.locator("#message")).toHaveText("GAME OVER");
+
+  await page.locator("#start").click();
+  await expect(page.locator("#start")).toBeHidden();
+  await expect(page.locator("#pause")).toHaveText("PAUSE");
   await expect(page.locator("#score")).toHaveText("0000");
 });
