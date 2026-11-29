@@ -190,8 +190,9 @@ function gameOver() {
   message.hidden = false;
   message.textContent = "GAME OVER";
   pauseBtn.textContent = "PAUSE";
-  startBtn.textContent = "RESTART";
+  startBtn.textContent = "START";
   startBtn.hidden = false;
+  showDifficulty();
   beep(180, 180);
   if (!prefersReducedMotion) drawGameOverFlash();
 }
