@@ -3,13 +3,21 @@ const ctx = canvas.getContext("2d");
 const scoreEl = document.getElementById("score");
 const highScoreEl = document.getElementById("high-score");
 const message = document.getElementById("message");
+const difficulty = document.getElementById("difficulty");
 const startBtn = document.getElementById("start");
 const pauseBtn = document.getElementById("pause");
 
 const cols = 30;
 const rows = 20;
 const cell = 8;
-const baseSpeed = 145;
+const speedLevels = {
+  low: 180,
+  medium: 145,
+  high: 105
+};
+
+let difficultyLevel = localStorage.getItem("nokiaSnakeDifficulty") || "medium";
+let baseSpeed = speedLevels[difficultyLevel] || speedLevels.medium;
 
 let snake;
 let food;
@@ -22,6 +30,21 @@ let running = false;
 let paused = false;
 let timer = null;
 let audioContext;
+
+function showDifficulty() {
+  difficulty.hidden = false;
+  message.hidden = true;
+}
+
+function hideDifficulty() {
+  difficulty.hidden = true;
+}
+
+function runOpeningAnimation() {
+  canvas.classList.add("opening");
+  setTimeout(() => canvas.classList.remove("opening"), 900);
+  setTimeout(showDifficulty, 950);
+}
 
 function resetGame() {
   clearTimeout(timer);
@@ -88,6 +111,7 @@ function draw() {
 
 function startGame() {
   initAudio();
+  hideDifficulty();
   startBtn.hidden = true;
   pauseBtn.hidden = false;
   resetGame();
@@ -216,6 +240,17 @@ document.addEventListener("keydown", event => {
     event.preventDefault();
     togglePause();
   }
+});
+
+document.querySelectorAll("[data-level]").forEach(button => {
+  button.addEventListener("click", () => {
+    difficultyLevel = button.dataset.level;
+    baseSpeed = speedLevels[difficultyLevel];
+    localStorage.setItem("nokiaSnakeDifficulty", difficultyLevel);
+    hideDifficulty();
+    message.textContent = "PRESS START";
+    message.hidden = false;
+  });
 });
 
 document.querySelectorAll("[data-dir]").forEach(button => {
