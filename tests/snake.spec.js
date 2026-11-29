@@ -30,6 +30,7 @@ test("start, pause and resume work", async ({ page }) => {
   await expect(page.locator("#start")).toBeHidden();
   await expect(page.locator("#pause")).toHaveText("PAUSE");
 
+  // Pause immediately so the test is independent of game speed and wall timing.
   await page.locator("#pause").click();
   await expect(page.locator("#pause")).toHaveText("RESUME");
   await expect(page.locator("#message")).toHaveText("PAUSED");
