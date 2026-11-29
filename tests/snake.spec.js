@@ -11,6 +11,9 @@ test("boot screen leads to difficulty selection", async ({ page }) => {
   await expect(page.locator("#boot-screen")).toBeVisible();
   await expect(page.locator("#difficulty")).toBeVisible({ timeout: 3000 });
   await expect(page.locator('[data-level="medium"]')).toHaveClass(/selected/);
+  await expect(page.locator("#game-over-title")).toBeHidden();
+  await expect(page.locator("#game-over-score")).toBeHidden();
+  await expect(page.locator("#game-over-high")).toBeHidden();
 });
 
 test("selecting a difficulty changes the menu and keeps the game ready", async ({ page }) => {
@@ -66,8 +69,10 @@ test("game over asks for difficulty again before the next game", async ({ page }
   await page.locator("#start").click();
 
   await page.waitForTimeout(1800);
-  await expect(page.locator("#message")).toHaveText("GAME OVER");
   await expect(page.locator("#difficulty")).toBeVisible();
+  await expect(page.locator("#game-over-title")).toBeVisible();
+  await expect(page.locator("#game-over-score")).toBeVisible();
+  await expect(page.locator("#game-over-high")).toBeVisible();
   await expect(page.locator("#start")).toHaveText("START");
   await expect(page.locator("#game-over-title")).toHaveText("GAME OVER");
   await expect(page.locator("#final-score")).toHaveText("0000");
