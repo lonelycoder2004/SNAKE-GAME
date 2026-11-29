@@ -267,3 +267,49 @@ canvas {
     rgba(36, 61, 11, 0.08) 4px
   );
 }
+
+
+.difficulty {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: var(--pixel);
+  font: 700 12px monospace;
+  background: var(--lcd);
+}
+
+.difficulty span {
+  margin-bottom: 3px;
+}
+
+.difficulty button {
+  min-width: 92px;
+  border: 1px solid var(--pixel);
+  padding: 3px 8px;
+  background: transparent;
+  color: var(--pixel);
+  font: 700 11px monospace;
+  cursor: pointer;
+}
+
+.difficulty button:hover,
+.difficulty button:focus-visible {
+  background: var(--pixel);
+  color: var(--lcd);
+  outline: none;
+}
+
+.opening {
+  animation: lcd-opening 900ms steps(3, end);
+}
+
+@keyframes lcd-opening {
+  0% { opacity: 0; transform: scaleY(.05); }
+  45% { opacity: 1; transform: scaleY(1); }
+  100% { opacity: 1; transform: scaleY(1); }
+}
