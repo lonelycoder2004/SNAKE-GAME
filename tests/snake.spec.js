@@ -16,6 +16,27 @@ test("boot screen leads to difficulty selection", async ({ page }) => {
   await expect(page.locator("#game-over-high")).toBeHidden();
 });
 
+
+test("difficulty can be selected with keyboard and confirmed with Enter", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#difficulty")).toBeVisible({ timeout: 3000 });
+
+  await expect(page.locator('[data-level="medium"]')).toHaveClass(/selected/);
+
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator('[data-level="high"]')).toHaveClass(/selected/);
+
+  await page.keyboard.press("ArrowUp");
+  await expect(page.locator('[data-level="medium"]')).toHaveClass(/selected/);
+
+  await page.keyboard.press("ArrowUp");
+  await expect(page.locator('[data-level="low"]')).toHaveClass(/selected/);
+
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#difficulty")).toBeHidden();
+  await expect(page.locator("#message")).toHaveText("PRESS START");
+});
+
 test("selecting a difficulty changes the menu and keeps the game ready", async ({ page }) => {
   await selectLevel(page, "high");
   await expect(page.locator("#difficulty")).toBeHidden();
