@@ -34,6 +34,9 @@ let audioContext;
 function showDifficulty() {
   difficulty.hidden = false;
   message.hidden = true;
+  document.querySelectorAll("[data-level]").forEach(button => {
+    button.classList.toggle("selected", button.dataset.level === difficultyLevel);
+  });
 }
 
 function hideDifficulty() {
@@ -41,9 +44,7 @@ function hideDifficulty() {
 }
 
 function runOpeningAnimation() {
-  canvas.classList.add("opening");
-  setTimeout(() => canvas.classList.remove("opening"), 900);
-  setTimeout(showDifficulty, 950);
+  setTimeout(showDifficulty, 1850);
 }
 
 function resetGame() {
