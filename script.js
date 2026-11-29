@@ -4,6 +4,9 @@ const scoreEl = document.getElementById("score");
 const highScoreEl = document.getElementById("high-score");
 const finalScoreEl = document.getElementById("final-score");
 const finalHighScoreEl = document.getElementById("final-high-score");
+const gameOverTitle = document.getElementById("game-over-title");
+const gameOverScore = document.getElementById("game-over-score");
+const gameOverHigh = document.getElementById("game-over-high");
 const message = document.getElementById("message");
 const difficulty = document.getElementById("difficulty");
 const startBtn = document.getElementById("start");
@@ -35,12 +38,17 @@ let audioContext;
 
 function showDifficulty(showGameOver = false) {
   difficulty.hidden = false;
-  message.hidden = !showGameOver;
+  message.hidden = true;
+
+  gameOverTitle.hidden = !showGameOver;
+  gameOverScore.hidden = !showGameOver;
+  gameOverHigh.hidden = !showGameOver;
+
   if (showGameOver) {
-    message.textContent = "GAME OVER";
     finalScoreEl.textContent = String(score).padStart(4, "0");
     finalHighScoreEl.textContent = String(highScore).padStart(4, "0");
   }
+
   document.querySelectorAll("[data-level]").forEach(button => {
     button.classList.toggle("selected", button.dataset.level === difficultyLevel);
   });
@@ -194,8 +202,7 @@ function togglePause() {
 function gameOver() {
   running = false;
   clearTimeout(timer);
-  message.hidden = false;
-  message.textContent = "GAME OVER";
+  message.hidden = true;
   pauseBtn.textContent = "PAUSE";
   startBtn.textContent = "START";
   startBtn.hidden = false;
@@ -264,9 +271,10 @@ document.querySelectorAll("[data-level]").forEach(button => {
 
     hideDifficulty();
     message.textContent = "PRESS START";
-    finalScoreEl.textContent = String(score).padStart(4, "0");
-    finalHighScoreEl.textContent = String(highScore).padStart(4, "0");
     message.hidden = false;
+    gameOverTitle.hidden = true;
+    gameOverScore.hidden = true;
+    gameOverHigh.hidden = true;
   });
 });
 
