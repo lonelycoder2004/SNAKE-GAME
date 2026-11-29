@@ -381,3 +381,9 @@ canvas {
   82% { transform: scaleX(1); }
   100% { transform: scaleX(1); opacity: 0; }
 }
+
+
+/* The hidden attribute must win over the difficulty panel's display:flex. */
+.difficulty[hidden] {
+  display: none;
+}
