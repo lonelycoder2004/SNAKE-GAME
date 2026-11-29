@@ -35,6 +35,17 @@ let running = false;
 let paused = false;
 let timer = null;
 let audioContext;
+let difficultySelectionIndex = 0;
+const difficultyButtons = Array.from(document.querySelectorAll("[data-level]"));
+
+function setDifficultySelection(index) {
+  difficultySelectionIndex = (index + difficultyButtons.length) % difficultyButtons.length;
+  difficultyButtons.forEach((button, buttonIndex) => {
+    const selected = buttonIndex === difficultySelectionIndex;
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-selected", String(selected));
+  });
+}
 
 function showDifficulty(showGameOver = false) {
   difficulty.hidden = false;
@@ -49,9 +60,8 @@ function showDifficulty(showGameOver = false) {
     finalHighScoreEl.textContent = String(highScore).padStart(4, "0");
   }
 
-  document.querySelectorAll("[data-level]").forEach(button => {
-    button.classList.toggle("selected", button.dataset.level === difficultyLevel);
-  });
+  const savedIndex = difficultyButtons.findIndex(button => button.dataset.level === difficultyLevel);
+  setDifficultySelection(savedIndex >= 0 ? savedIndex : 1);
 }
 
 function hideDifficulty() {
@@ -241,6 +251,28 @@ const directions = {
 };
 
 document.addEventListener("keydown", event => {
+  if (!difficulty.hidden) {
+    if (event.key === "ArrowUp" || event.key.toLowerCase() === "w") {
+      event.preventDefault();
+      setDifficultySelection(difficultySelectionIndex - 1);
+      return;
+    }
+
+    if (event.key === "ArrowDown" || event.key.toLowerCase() === "s") {
+      event.preventDefault();
+      setDifficultySelection(difficultySelectionIndex + 1);
+      return;
+    }
+
+    if (event.key === "Enter") {
+      event.preventDefault();
+      difficultyButtons[difficultySelectionIndex].click();
+      return;
+    }
+
+    return;
+  }
+
   if (directions[event.key]) {
     event.preventDefault();
     setDirection(...directions[event.key]);
@@ -259,15 +291,14 @@ document.addEventListener("keydown", event => {
   }
 });
 
-document.querySelectorAll("[data-level]").forEach(button => {
+difficultyButtons.forEach(button => {
   button.addEventListener("click", () => {
     difficultyLevel = button.dataset.level;
     baseSpeed = speedLevels[difficultyLevel];
     localStorage.setItem("nokiaSnakeDifficulty", difficultyLevel);
 
-    document.querySelectorAll("[data-level]").forEach(levelButton => {
-      levelButton.classList.toggle("selected", levelButton === button);
-    });
+    const selectedIndex = difficultyButtons.indexOf(button);
+    setDifficultySelection(selectedIndex);
 
     hideDifficulty();
     message.textContent = "PRESS START";
