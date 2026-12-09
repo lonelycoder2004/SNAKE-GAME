@@ -28,8 +28,26 @@ jobs:
       - name: Run browser tests
         run: npm run test:e2e
 
-  build:
+  deploy-firestore-rules:
     needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Write Firebase service account
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
+
+      - name: Deploy Firestore rules
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/firebase-service-account.json
+        run: npx --yes firebase-tools@latest deploy --only firestore:rules --project snake-game-3df36 --non-interactive
+
+  build:
+    needs: deploy-firestore-rules
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
