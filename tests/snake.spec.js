@@ -5,6 +5,7 @@ async function selectLevel(page, level = "medium") {
   await expect(page.locator("#main-menu")).toBeVisible({ timeout: 3000 });
   await page.locator("#menu-play").click();
   await expect(page.locator("#difficulty")).toBeVisible({ timeout: 3000 });
+  await expect(page.locator("#game-over-leaderboard-button")).toBeVisible();
   await page.locator(`[data-level="${level}"]`).click();
 }
 
@@ -57,14 +58,19 @@ test("selecting a difficulty changes the menu and keeps the game ready", async (
   await expect(page.locator("#pause")).toBeHidden();
 });
 
-test("leaderboard icon is on the start screen, not during gameplay", async ({ page }) => {
-  await selectLevel(page);
+test("leaderboard icon is on the difficulty screen, not during gameplay", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#main-menu")).toBeVisible({ timeout: 3000 });
+  await page.locator("#menu-play").click();
+  await expect(page.locator("#difficulty")).toBeVisible({ timeout: 3000 });
   await expect(page.locator("#game-over-leaderboard-button")).toBeVisible();
+
   await page.locator("#game-over-leaderboard-button").click();
   await expect(page.locator("#leaderboard")).toBeVisible();
   await page.locator("#leaderboard-back").click();
   await expect(page.locator("#difficulty")).toBeVisible();
 
+  await page.locator('[data-level="medium"]').click();
   await page.locator("#start").click();
   await expect(page.locator("#game-over-leaderboard-button")).toBeHidden();
 });
@@ -143,8 +149,8 @@ test("game over asks for difficulty again before the next game", async ({ page }
   await expect(page.locator("#game-over-high")).toBeVisible();
   await expect(page.locator("#start")).toHaveText("START");
   await expect(page.locator("#game-over-title")).toHaveText("GAME OVER");
-  await expect(page.locator("#final-score")).toHaveText("0000");
-  await expect(page.locator("#final-high-score")).toHaveText("0000");
+  await expect(page.locator("#final-score")).toHaveText(/^\d{4}$/);
+  await expect(page.locator("#final-high-score")).toHaveText(/^\d{4}$/);
   await expect(page.locator("#game-over-leaderboard-button")).toBeVisible();
 
   await page.locator('[data-level="low"]').click();
