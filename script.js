@@ -16,7 +16,7 @@ import {
 
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCc_yWC0HSSInnzqTaQk4C4qEMu6J0hmCDE",
+  apiKey: "AIzaSyCc_yWC0HSSInnzqTaQk4CqEMu6J0hmCDE",
   authDomain: "snake-game-3df36.firebaseapp.com",
   projectId: "snake-game-3df36",
   storageBucket: "snake-game-3df36.firebasestorage.app",
