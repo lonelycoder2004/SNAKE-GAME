@@ -1,3 +1,56 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+import {
+  getAuth,
+  GoogleAuthProvider,
+  onAuthStateChanged,
+  signInWithPopup,
+  signOut
+} from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCc_yWC0HSSInnzqTaQk4C4qEMu6J0hmCDE",
+  authDomain: "snake-game-3df36.firebaseapp.com",
+  projectId: "snake-game-3df36",
+  storageBucket: "snake-game-3df36.firebasestorage.app",
+  messagingSenderId: "646280789824",
+  appId: "1:646280789824:web:631d1b03bd301fccfec4a5"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+const googleProvider = new GoogleAuthProvider();
+const googleSignInButton = document.getElementById("google-sign-in");
+const authStatus = document.getElementById("auth-status");
+
+function updateAuthUI(user) {
+  if (!googleSignInButton || !authStatus) return;
+  if (user) {
+    authStatus.textContent = user.displayName || user.email || "SIGNED IN";
+    googleSignInButton.textContent = "SIGN OUT";
+  } else {
+    authStatus.textContent = "NOT SIGNED IN";
+    googleSignInButton.textContent = "SIGN IN WITH GOOGLE";
+  }
+}
+
+googleSignInButton?.addEventListener("click", async () => {
+  googleSignInButton.disabled = true;
+  try {
+    if (auth.currentUser) {
+      await signOut(auth);
+    } else {
+      await signInWithPopup(auth, googleProvider);
+    }
+  } catch (error) {
+    console.error("Google authentication failed:", error);
+    authStatus.textContent = "SIGN-IN FAILED";
+  } finally {
+    googleSignInButton.disabled = false;
+  }
+});
+
+onAuthStateChanged(auth, updateAuthUI);
+
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 const scoreEl = document.getElementById("score");
