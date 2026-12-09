@@ -93,7 +93,6 @@ canvas {
   height: auto;
   aspect-ratio: 3 / 2;
   image-rendering: pixelated;
-  transition: opacity 90ms linear;
   touch-action: none;
 }
 
@@ -336,6 +335,198 @@ canvas {
 }
 
 .difficulty .game-over-leaderboard {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+}
+
+.difficulty .level-label {
+  margin-top: 5px;
+  margin-bottom: 3px;
+  font-size: 13px;
+}
+
+.difficulty button[data-level]::before {
+  content: " ";
+}
+
+.difficulty button.selected {
+  background: var(--pixel);
+  color: var(--lcd);
+}
+
+.difficulty button {
+  min-width: 92px;
+  border: 1px solid var(--pixel);
+  padding: 3px 8px;
+  background: transparent;
+  color: var(--pixel);
+  font: 700 11px monospace;
+  cursor: pointer;
+}
+
+.difficulty button:hover,
+.difficulty button:focus-visible {
+  background: var(--pixel);
+  color: var(--lcd);
+  outline: none;
+}
+
+.boot-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 7px;
+  background: var(--lcd);
+  color: var(--pixel);
+}
+
+.boot-brand {
+  font: 700 23px Georgia, serif;
+  letter-spacing: 4px;
+}
+
+.boot-model {
+  font: 700 9px monospace;
+  letter-spacing: 2px;
+}
+
+.boot-screen::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 18%;
+  height: 2px;
+  background: var(--pixel);
+}
+
+/* The hidden attribute must win over the difficulty panel's display:flex. */
+.difficulty[hidden] {
+  display: none;
+}
+
+.auth-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.auth-button {
+  border: 0;
+  border-radius: 16px;
+  padding: 8px 12px;
+  background: #4e4d47;
+  color: #c8c7bc;
+  font: 700 10px monospace;
+  letter-spacing: .3px;
+  box-shadow: inset 2px 2px 2px #777, inset -2px -2px 2px #333;
+  cursor: pointer;
+}
+
+.auth-button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+#auth-status {
+  color: #777;
+  font: 9px monospace;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.main-menu,
+.leaderboard {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--lcd);
+  color: var(--pixel);
+  font-family: monospace;
+}
+
+.main-menu[hidden],
+.leaderboard[hidden] { display: none; }
+
+.menu-title,
+.leaderboard-title {
+  margin-bottom: 7px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.menu-item {
+  width: 130px;
+  border: 1px solid var(--pixel);
+  padding: 4px 8px;
+  background: transparent;
+  color: var(--pixel);
+  font: 700 11px monospace;
+  cursor: pointer;
+}
+
+.menu-item.selected,
+.menu-item:hover,
+.menu-item:focus-visible {
+  background: var(--pixel);
+  color: var(--lcd);
+  outline: none;
+}
+
+.leaderboard-empty {
+  margin: 4px 0 8px;
+  font: 700 10px monospace;
+}
+
+
+.leaderboard-list {
+  width: min(90%, 210px);
+  max-height: 88px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 2px;
+}
+
+.leaderboard-row {
+  display: grid;
+  grid-template-columns: 22px 1fr 42px;
+  gap: 5px;
+  align-items: center;
+  width: 100%;
+  padding: 2px 4px;
+  border: 1px solid var(--lcd-dark);
+  font: 700 9px monospace;
+  text-align: left;
+}
+
+.leaderboard-row span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.leaderboard-row strong {
+  text-align: right;
+}
+
+.game-over-leaderboard {
   position: absolute;
   top: 6px;
   right: 6px;
