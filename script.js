@@ -8,8 +8,13 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
 import {
   getFirestore,
+  collection,
   doc,
   getDoc,
+  getDocs,
+  limit,
+  orderBy,
+  query,
   setDoc,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
@@ -103,6 +108,8 @@ const mainMenu = document.getElementById("main-menu");
 const menuPlay = document.getElementById("menu-play");
 const menuLeaderboard = document.getElementById("menu-leaderboard");
 const leaderboardPanel = document.getElementById("leaderboard");
+const leaderboardList = document.getElementById("leaderboard-list");
+const leaderboardEmpty = document.getElementById("leaderboard-empty");
 const leaderboardBack = document.getElementById("leaderboard-back");
 const menuItems = [menuPlay, menuLeaderboard];
 let menuSelectionIndex = 0;
@@ -189,11 +196,57 @@ function openPlayMenu() {
   showDifficulty(false);
 }
 
+async function loadLeaderboard() {
+  leaderboardList.innerHTML = "";
+  leaderboardEmpty.hidden = false;
+  leaderboardEmpty.textContent = "LOADING...";
+
+  try {
+    const leaderboardQuery = query(
+      collection(db, "leaderboard"),
+      orderBy("score", "desc"),
+      limit(10)
+    );
+    const snapshot = await getDocs(leaderboardQuery);
+
+    if (snapshot.empty) {
+      leaderboardEmpty.hidden = false;
+      leaderboardEmpty.textContent = "NO SCORES YET";
+      return;
+    }
+
+    leaderboardEmpty.hidden = true;
+
+    snapshot.docs.forEach((entry, index) => {
+      const data = entry.data();
+      const row = document.createElement("div");
+      row.className = "leaderboard-row";
+
+      const rank = document.createElement("span");
+      rank.textContent = String(index + 1).padStart(2, "0");
+
+      const name = document.createElement("span");
+      name.textContent = data.displayName || "PLAYER";
+
+      const scoreValue = document.createElement("strong");
+      scoreValue.textContent = String(Number(data.score || 0)).padStart(4, "0");
+
+      row.append(rank, name, scoreValue);
+      leaderboardList.appendChild(row);
+    });
+  } catch (error) {
+    console.error("Failed to load leaderboard:", error);
+    leaderboardEmpty.hidden = false;
+    leaderboardEmpty.textContent = "LEADERBOARD ERROR";
+  }
+}
+
 function openLeaderboard() {
   mainMenu.hidden = true;
   leaderboardPanel.hidden = false;
   difficulty.hidden = true;
   message.hidden = true;
+  void loadLeaderboard();
 }
 
 function openGameplayLeaderboard() {
