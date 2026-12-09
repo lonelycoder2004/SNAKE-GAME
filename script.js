@@ -244,7 +244,6 @@ async function loadLeaderboard() {
 }
 
 function openLeaderboard() {
-  leaderboardWasGameOver = false;
   mainMenu.hidden = true;
   leaderboardPanel.hidden = false;
   difficulty.hidden = true;
@@ -556,7 +555,10 @@ document.addEventListener("keydown", event => {
 });
 
 menuPlay.addEventListener("click", openPlayMenu);
-menuLeaderboard.addEventListener("click", openLeaderboard);
+menuLeaderboard.addEventListener("click", () => {
+  leaderboardWasGameOver = false;
+  openLeaderboard();
+});
 leaderboardBack.addEventListener("click", closeLeaderboard);
 gameOverLeaderboardButton.addEventListener("click", openGameOverLeaderboard);
 
