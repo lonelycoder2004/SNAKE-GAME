@@ -157,6 +157,10 @@ canvas {
   pointer-events: none;
 }
 
+.message[hidden] {
+  display: none;
+}
+
 .controls {
   display: flex;
   flex-direction: column;
