@@ -57,8 +57,12 @@
 
     <p class="hint">ARROWS / WASD · SPACE START / PAUSE · P PAUSE</p>
     <p class="high-score-note" id="high-score-note">HIGH SCORE IS SAVED ON THIS DEVICE</p>
+    <div class="auth-panel" aria-live="polite">
+      <button type="button" id="google-sign-in" class="auth-button">SIGN IN WITH GOOGLE</button>
+      <span id="auth-status">NOT SIGNED IN</span>
+    </div>
   </main>
 
-  <script src="script.js"></script>
+  <script type="module" src="script.js"></script>
 </body>
 </html>
