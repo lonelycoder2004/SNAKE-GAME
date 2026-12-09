@@ -449,7 +449,6 @@ function gameOver() {
   showDifficulty(true);
   void saveBestScoreToFirestore();
   beep(180, 180);
-  if (!prefersReducedMotion) drawGameOverFlash();
 }
 
 function initAudio() {
