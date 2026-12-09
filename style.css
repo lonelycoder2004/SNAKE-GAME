@@ -197,25 +197,10 @@ canvas {
   cursor: pointer;
 }
 
-.dpad .up {
-  grid-column: 2;
-  grid-row: 1;
-}
-
-.dpad .left {
-  grid-column: 1;
-  grid-row: 2;
-}
-
-.dpad .down {
-  grid-column: 2;
-  grid-row: 2;
-}
-
-.dpad .right {
-  grid-column: 3;
-  grid-row: 2;
-}
+.dpad .up { grid-column: 2; grid-row: 1; }
+.dpad .left { grid-column: 1; grid-row: 2; }
+.dpad .down { grid-column: 2; grid-row: 2; }
+.dpad .right { grid-column: 3; grid-row: 2; }
 
 .dpad button:focus-visible,
 .select:focus-visible {
@@ -262,33 +247,25 @@ canvas {
 
 @media (hover: hover) {
   .dpad button:hover,
-  .select:hover {
-    filter: brightness(1.08);
-  }
+  .select:hover { filter: brightness(1.08); }
 }
 
 @media (max-width: 430px) {
   body { padding: 12px; }
-
   .phone {
     padding: 22px 20px 28px;
     border-radius: 27px 27px 38px 38px;
   }
-
   .dpad {
     width: min(100%, 250px);
     grid-template-rows: repeat(3, 48px);
     gap: 5px;
   }
-
   .dpad button {
     height: 48px;
     font-size: 23px;
   }
-
-  .action-buttons {
-    margin-bottom: 14px;
-  }
+  .action-buttons { margin-bottom: 14px; }
 }
 
 .lcd::after {
@@ -330,9 +307,7 @@ canvas {
 }
 
 .difficulty .game-over-score,
-.difficulty .game-over-high {
-  font-size: 10px;
-}
+.difficulty .game-over-high { font-size: 10px; }
 
 .difficulty .game-over-leaderboard {
   position: absolute;
@@ -346,9 +321,7 @@ canvas {
   font-size: 13px;
 }
 
-.difficulty button[data-level]::before {
-  content: " ";
-}
+.difficulty button[data-level]::before { content: " "; }
 
 .difficulty button.selected {
   background: var(--pixel);
@@ -382,6 +355,10 @@ canvas {
   gap: 7px;
   background: var(--lcd);
   color: var(--pixel);
+}
+
+.boot-screen[hidden] {
+  display: none;
 }
 
 .boot-brand {
@@ -493,7 +470,6 @@ canvas {
   font: 700 10px monospace;
 }
 
-
 .leaderboard-list {
   width: min(90%, 210px);
   max-height: 88px;
@@ -522,9 +498,7 @@ canvas {
   white-space: nowrap;
 }
 
-.leaderboard-row strong {
-  text-align: right;
-}
+.leaderboard-row strong { text-align: right; }
 
 .game-over-leaderboard {
   position: absolute;
