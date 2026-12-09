@@ -103,7 +103,6 @@ const message = document.getElementById("message");
 const difficulty = document.getElementById("difficulty");
 const startBtn = document.getElementById("start");
 const pauseBtn = document.getElementById("pause");
-const leaderboardButton = document.getElementById("leaderboard-button");
 const gameOverLeaderboardButton = document.getElementById("game-over-leaderboard-button");
 const mainMenu = document.getElementById("main-menu");
 const menuPlay = document.getElementById("menu-play");
@@ -155,6 +154,7 @@ function setDifficultySelection(index) {
 
 function showDifficulty(showGameOver = false) {
   difficulty.hidden = false;
+  gameOverLeaderboardButton.hidden = false;
   message.hidden = true;
 
   gameOverTitle.hidden = !showGameOver;
@@ -172,6 +172,7 @@ function showDifficulty(showGameOver = false) {
 
 function hideDifficulty() {
   difficulty.hidden = true;
+  gameOverLeaderboardButton.hidden = true;
 }
 
 function setMenuSelection(index) {
@@ -188,7 +189,6 @@ function showMainMenu() {
   leaderboardPanel.hidden = true;
   difficulty.hidden = true;
   message.hidden = true;
-  leaderboardButton.hidden = true;
   setMenuSelection(0);
 }
 
@@ -294,7 +294,6 @@ function returnToMainMenu() {
   mainMenu.hidden = false;
   difficulty.hidden = true;
   message.hidden = true;
-  leaderboardButton.hidden = true;
   setMenuSelection(1);
 }
 
@@ -370,7 +369,6 @@ function startGame() {
   hideDifficulty();
   startBtn.hidden = true;
   pauseBtn.hidden = false;
-  leaderboardButton.hidden = false;
   resetGame();
   running = true;
   message.textContent = "";
@@ -443,7 +441,6 @@ function togglePause() {
 function gameOver() {
   running = false;
   clearTimeout(timer);
-  leaderboardButton.hidden = true;
   gameOverLeaderboardButton.hidden = false;
   message.hidden = true;
   pauseBtn.textContent = "PAUSE";
@@ -526,7 +523,7 @@ document.addEventListener("keydown", event => {
     return;
   }
 
-  if (leaderboardPanel.hidden && event.key.toLowerCase() === "l") {
+  if (leaderboardPanel.hidden && event.key.toLowerCase() === "l" && running) {
     event.preventDefault();
     openGameplayLeaderboard();
     return;
@@ -561,7 +558,6 @@ document.addEventListener("keydown", event => {
 menuPlay.addEventListener("click", openPlayMenu);
 menuLeaderboard.addEventListener("click", openLeaderboard);
 leaderboardBack.addEventListener("click", closeLeaderboard);
-leaderboardButton.addEventListener("click", openGameplayLeaderboard);
 gameOverLeaderboardButton.addEventListener("click", openGameOverLeaderboard);
 
 difficultyButtons.forEach(button => {
@@ -627,7 +623,6 @@ canvas.addEventListener("touchend", event => {
 }, { passive: true });
 
 pauseBtn.hidden = true;
-leaderboardButton.hidden = true;
 gameOverLeaderboardButton.hidden = true;
 mainMenu.hidden = true;
 leaderboardPanel.hidden = true;
