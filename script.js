@@ -111,6 +111,7 @@ const leaderboardPanel = document.getElementById("leaderboard");
 const leaderboardList = document.getElementById("leaderboard-list");
 const leaderboardEmpty = document.getElementById("leaderboard-empty");
 const leaderboardBack = document.getElementById("leaderboard-back");
+const bootScreen = document.getElementById("boot-screen");
 const menuItems = [menuPlay, menuLeaderboard];
 let menuSelectionIndex = 0;
 let leaderboardWasRunning = false;
@@ -185,6 +186,7 @@ function setMenuSelection(index) {
 }
 
 function showMainMenu() {
+  if (bootScreen) bootScreen.hidden = true;
   mainMenu.hidden = false;
   leaderboardPanel.hidden = true;
   difficulty.hidden = true;
