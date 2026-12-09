@@ -98,6 +98,7 @@ const message = document.getElementById("message");
 const difficulty = document.getElementById("difficulty");
 const startBtn = document.getElementById("start");
 const pauseBtn = document.getElementById("pause");
+const leaderboardButton = document.getElementById("leaderboard-button");
 const mainMenu = document.getElementById("main-menu");
 const menuPlay = document.getElementById("menu-play");
 const menuLeaderboard = document.getElementById("menu-leaderboard");
@@ -105,6 +106,8 @@ const leaderboardPanel = document.getElementById("leaderboard");
 const leaderboardBack = document.getElementById("leaderboard-back");
 const menuItems = [menuPlay, menuLeaderboard];
 let menuSelectionIndex = 0;
+let leaderboardWasRunning = false;
+let leaderboardWasPaused = false;
 
 const cols = 30;
 const rows = 20;
@@ -124,7 +127,7 @@ let dir;
 let nextDir;
 let score;
 let highScore = Number(localStorage.getItem("nokiaSnakeHighScore") || 0);
-const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const prefersReducedMotion = window.matchMedia("prefers-reduced-motion: reduce").matches;
 let running = false;
 let paused = false;
 let timer = null;
@@ -176,6 +179,7 @@ function showMainMenu() {
   leaderboardPanel.hidden = true;
   difficulty.hidden = true;
   message.hidden = true;
+  leaderboardButton.hidden = true;
   setMenuSelection(0);
 }
 
@@ -192,11 +196,37 @@ function openLeaderboard() {
   message.hidden = true;
 }
 
+function openGameplayLeaderboard() {
+  if (!running) return;
+
+  leaderboardWasRunning = true;
+  leaderboardWasPaused = paused;
+
+  if (!paused) togglePause();
+  openLeaderboard();
+}
+
+function closeLeaderboard() {
+  leaderboardPanel.hidden = true;
+
+  if (leaderboardWasRunning) {
+    leaderboardWasRunning = false;
+    if (!leaderboardWasPaused && paused) {
+      togglePause();
+    }
+    leaderboardWasPaused = false;
+    return;
+  }
+
+  returnToMainMenu();
+}
+
 function returnToMainMenu() {
   leaderboardPanel.hidden = true;
   mainMenu.hidden = false;
   difficulty.hidden = true;
   message.hidden = true;
+  leaderboardButton.hidden = true;
   setMenuSelection(1);
 }
 
@@ -272,6 +302,7 @@ function startGame() {
   hideDifficulty();
   startBtn.hidden = true;
   pauseBtn.hidden = false;
+  leaderboardButton.hidden = false;
   resetGame();
   running = true;
   message.textContent = "";
@@ -344,6 +375,7 @@ function togglePause() {
 function gameOver() {
   running = false;
   clearTimeout(timer);
+  leaderboardButton.hidden = true;
   message.hidden = true;
   pauseBtn.textContent = "PAUSE";
   startBtn.textContent = "START";
@@ -425,6 +457,20 @@ document.addEventListener("keydown", event => {
     return;
   }
 
+  if (leaderboardPanel.hidden && event.key.toLowerCase() === "l") {
+    event.preventDefault();
+    openGameplayLeaderboard();
+    return;
+  }
+
+  if (!leaderboardPanel.hidden && leaderboardWasRunning) {
+    if (event.key === "Escape" || event.key.toLowerCase() === "l") {
+      event.preventDefault();
+      closeLeaderboard();
+    }
+    return;
+  }
+
   if (directions[event.key]) {
     event.preventDefault();
     setDirection(...directions[event.key]);
@@ -445,7 +491,8 @@ document.addEventListener("keydown", event => {
 
 menuPlay.addEventListener("click", openPlayMenu);
 menuLeaderboard.addEventListener("click", openLeaderboard);
-leaderboardBack.addEventListener("click", returnToMainMenu);
+leaderboardBack.addEventListener("click", closeLeaderboard);
+leaderboardButton.addEventListener("click", openGameplayLeaderboard);
 
 difficultyButtons.forEach(button => {
   button.addEventListener("click", () => {
@@ -510,6 +557,7 @@ canvas.addEventListener("touchend", event => {
 }, { passive: true });
 
 pauseBtn.hidden = true;
+leaderboardButton.hidden = true;
 mainMenu.hidden = true;
 leaderboardPanel.hidden = true;
 resetGame();
