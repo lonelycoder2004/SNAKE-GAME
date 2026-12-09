@@ -404,3 +404,39 @@ canvas {
 .difficulty[hidden] {
   display: none;
 }
+
+
+.auth-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.auth-button {
+  border: 0;
+  border-radius: 16px;
+  padding: 8px 12px;
+  background: #4e4d47;
+  color: #c8c7bc;
+  font: 700 10px monospace;
+  letter-spacing: .3px;
+  box-shadow: inset 2px 2px 2px #777, inset -2px -2px 2px #333;
+  cursor: pointer;
+}
+
+.auth-button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+#auth-status {
+  color: #777;
+  font: 9px monospace;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
