@@ -104,6 +104,7 @@ const difficulty = document.getElementById("difficulty");
 const startBtn = document.getElementById("start");
 const pauseBtn = document.getElementById("pause");
 const leaderboardButton = document.getElementById("leaderboard-button");
+const gameOverLeaderboardButton = document.getElementById("game-over-leaderboard-button");
 const mainMenu = document.getElementById("main-menu");
 const menuPlay = document.getElementById("menu-play");
 const menuLeaderboard = document.getElementById("menu-leaderboard");
@@ -115,6 +116,7 @@ const menuItems = [menuPlay, menuLeaderboard];
 let menuSelectionIndex = 0;
 let leaderboardWasRunning = false;
 let leaderboardWasPaused = false;
+let leaderboardWasGameOver = false;
 
 const cols = 30;
 const rows = 20;
@@ -242,11 +244,18 @@ async function loadLeaderboard() {
 }
 
 function openLeaderboard() {
+  leaderboardWasGameOver = false;
   mainMenu.hidden = true;
   leaderboardPanel.hidden = false;
   difficulty.hidden = true;
   message.hidden = true;
   void loadLeaderboard();
+}
+
+function openGameOverLeaderboard() {
+  if (running || difficulty.hidden) return;
+  leaderboardWasGameOver = true;
+  openLeaderboard();
 }
 
 function openGameplayLeaderboard() {
@@ -268,6 +277,12 @@ function closeLeaderboard() {
       togglePause();
     }
     leaderboardWasPaused = false;
+    return;
+  }
+
+  if (leaderboardWasGameOver) {
+    leaderboardWasGameOver = false;
+    difficulty.hidden = false;
     return;
   }
 
@@ -429,6 +444,7 @@ function gameOver() {
   running = false;
   clearTimeout(timer);
   leaderboardButton.hidden = true;
+  gameOverLeaderboardButton.hidden = false;
   message.hidden = true;
   pauseBtn.textContent = "PAUSE";
   startBtn.textContent = "START";
@@ -546,6 +562,7 @@ menuPlay.addEventListener("click", openPlayMenu);
 menuLeaderboard.addEventListener("click", openLeaderboard);
 leaderboardBack.addEventListener("click", closeLeaderboard);
 leaderboardButton.addEventListener("click", openGameplayLeaderboard);
+gameOverLeaderboardButton.addEventListener("click", openGameOverLeaderboard);
 
 difficultyButtons.forEach(button => {
   button.addEventListener("click", () => {
@@ -611,6 +628,7 @@ canvas.addEventListener("touchend", event => {
 
 pauseBtn.hidden = true;
 leaderboardButton.hidden = true;
+gameOverLeaderboardButton.hidden = true;
 mainMenu.hidden = true;
 leaderboardPanel.hidden = true;
 resetGame();
