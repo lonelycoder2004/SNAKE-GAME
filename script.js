@@ -6,6 +6,14 @@ import {
   signInWithPopup,
   signOut
 } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+
 
 const firebaseConfig = {
   apiKey: "AIzaSyCc_yWC0HSSInnzqTaQk4C4qEMu6J0hmCDE",
@@ -18,6 +26,7 @@ const firebaseConfig = {
 
 const firebaseApp = initializeApp(firebaseConfig);
 const auth = getAuth(firebaseApp);
+const db = getFirestore(firebaseApp);
 const googleProvider = new GoogleAuthProvider();
 const googleSignInButton = document.getElementById("google-sign-in");
 const authStatus = document.getElementById("auth-status");
@@ -50,6 +59,31 @@ googleSignInButton?.addEventListener("click", async () => {
 });
 
 onAuthStateChanged(auth, updateAuthUI);
+
+async function saveBestScoreToFirestore() {
+  const user = auth.currentUser;
+  if (!user || score <= 0) return;
+
+  try {
+    const leaderboardRef = doc(db, "leaderboard", user.uid);
+    const snapshot = await getDoc(leaderboardRef);
+    const currentBest = snapshot.exists() ? Number(snapshot.data().score || 0) : 0;
+
+    if (score <= currentBest) return;
+
+    await setDoc(leaderboardRef, {
+      uid: user.uid,
+      displayName: user.displayName || "PLAYER",
+      email: user.email || "",
+      score,
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+
+    console.info("Best score saved to Firestore:", score);
+  } catch (error) {
+    console.error("Failed to save best score to Firestore:", error);
+  }
+}
 
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
@@ -271,6 +305,7 @@ function gameOver() {
   startBtn.hidden = false;
   updateScore();
   showDifficulty(true);
+  void saveBestScoreToFirestore();
   beep(180, 180);
   if (!prefersReducedMotion) drawGameOverFlash();
 }
