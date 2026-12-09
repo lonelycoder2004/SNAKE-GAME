@@ -98,6 +98,13 @@ const message = document.getElementById("message");
 const difficulty = document.getElementById("difficulty");
 const startBtn = document.getElementById("start");
 const pauseBtn = document.getElementById("pause");
+const mainMenu = document.getElementById("main-menu");
+const menuPlay = document.getElementById("menu-play");
+const menuLeaderboard = document.getElementById("menu-leaderboard");
+const leaderboardPanel = document.getElementById("leaderboard");
+const leaderboardBack = document.getElementById("leaderboard-back");
+const menuItems = [menuPlay, menuLeaderboard];
+let menuSelectionIndex = 0;
 
 const cols = 30;
 const rows = 20;
@@ -155,8 +162,46 @@ function hideDifficulty() {
   difficulty.hidden = true;
 }
 
+function setMenuSelection(index) {
+  menuSelectionIndex = (index + menuItems.length) % menuItems.length;
+  menuItems.forEach((button, buttonIndex) => {
+    const selected = buttonIndex === menuSelectionIndex;
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-selected", String(selected));
+  });
+}
+
+function showMainMenu() {
+  mainMenu.hidden = false;
+  leaderboardPanel.hidden = true;
+  difficulty.hidden = true;
+  message.hidden = true;
+  setMenuSelection(0);
+}
+
+function openPlayMenu() {
+  mainMenu.hidden = true;
+  leaderboardPanel.hidden = true;
+  showDifficulty(false);
+}
+
+function openLeaderboard() {
+  mainMenu.hidden = true;
+  leaderboardPanel.hidden = false;
+  difficulty.hidden = true;
+  message.hidden = true;
+}
+
+function returnToMainMenu() {
+  leaderboardPanel.hidden = true;
+  mainMenu.hidden = false;
+  difficulty.hidden = true;
+  message.hidden = true;
+  setMenuSelection(1);
+}
+
 function runOpeningAnimation() {
-  setTimeout(showDifficulty, 1850);
+  setTimeout(showMainMenu, 1850);
 }
 
 function resetGame() {
@@ -339,6 +384,25 @@ const directions = {
 };
 
 document.addEventListener("keydown", event => {
+  if (!mainMenu.hidden) {
+    if (event.key === "ArrowUp" || event.key.toLowerCase() === "w") {
+      event.preventDefault();
+      setMenuSelection(menuSelectionIndex - 1);
+      return;
+    }
+    if (event.key === "ArrowDown" || event.key.toLowerCase() === "s") {
+      event.preventDefault();
+      setMenuSelection(menuSelectionIndex + 1);
+      return;
+    }
+    if (event.key === "Enter") {
+      event.preventDefault();
+      menuItems[menuSelectionIndex].click();
+      return;
+    }
+    return;
+  }
+
   if (!difficulty.hidden) {
     if (event.key === "ArrowUp" || event.key.toLowerCase() === "w") {
       event.preventDefault();
@@ -378,6 +442,10 @@ document.addEventListener("keydown", event => {
     togglePause();
   }
 });
+
+menuPlay.addEventListener("click", openPlayMenu);
+menuLeaderboard.addEventListener("click", openLeaderboard);
+leaderboardBack.addEventListener("click", returnToMainMenu);
 
 difficultyButtons.forEach(button => {
   button.addEventListener("click", () => {
@@ -442,6 +510,8 @@ canvas.addEventListener("touchend", event => {
 }, { passive: true });
 
 pauseBtn.hidden = true;
+mainMenu.hidden = true;
+leaderboardPanel.hidden = true;
 resetGame();
 runOpeningAnimation();
 

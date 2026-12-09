@@ -2,13 +2,19 @@ const { test, expect } = require("@playwright/test");
 
 async function selectLevel(page, level = "medium") {
   await page.goto("/");
+  await expect(page.locator("#main-menu")).toBeVisible({ timeout: 3000 });
+  await page.locator("#menu-play").click();
   await expect(page.locator("#difficulty")).toBeVisible({ timeout: 3000 });
   await page.locator(`[data-level="${level}"]`).click();
 }
 
-test("boot screen leads to difficulty selection", async ({ page }) => {
+test("boot screen leads to the Nokia main menu", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#boot-screen")).toBeVisible();
+  await expect(page.locator("#main-menu")).toBeVisible({ timeout: 3000 });
+  await expect(page.locator("#menu-play")).toHaveClass(/selected/);
+  await expect(page.locator("#menu-leaderboard")).toBeVisible();
+  await page.locator("#menu-play").click();
   await expect(page.locator("#difficulty")).toBeVisible({ timeout: 3000 });
   await expect(page.locator('[data-level="medium"]')).toHaveClass(/selected/);
   await expect(page.locator("#game-over-title")).toBeHidden();
@@ -17,8 +23,14 @@ test("boot screen leads to difficulty selection", async ({ page }) => {
 });
 
 
-test("difficulty can be selected with keyboard and confirmed with Enter", async ({ page }) => {
+test("main menu and difficulty can be controlled with keyboard", async ({ page }) => {
   await page.goto("/");
+  await expect(page.locator("#main-menu")).toBeVisible({ timeout: 3000 });
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator("#menu-leaderboard")).toHaveClass(/selected/);
+  await page.keyboard.press("ArrowUp");
+  await expect(page.locator("#menu-play")).toHaveClass(/selected/);
+  await page.keyboard.press("Enter");
   await expect(page.locator("#difficulty")).toBeVisible({ timeout: 3000 });
 
   await expect(page.locator('[data-level="medium"]')).toHaveClass(/selected/);

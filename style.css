@@ -440,3 +440,47 @@ canvas {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.main-menu,
+.leaderboard {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--lcd);
+  color: var(--pixel);
+  font-family: monospace;
+}
+.main-menu[hidden],
+.leaderboard[hidden] { display: none; }
+.menu-title,
+.leaderboard-title {
+  margin-bottom: 7px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.menu-item {
+  width: 130px;
+  border: 1px solid var(--pixel);
+  padding: 4px 8px;
+  background: transparent;
+  color: var(--pixel);
+  font: 700 11px monospace;
+  cursor: pointer;
+}
+.menu-item.selected,
+.menu-item:hover,
+.menu-item:focus-visible {
+  background: var(--pixel);
+  color: var(--lcd);
+  outline: none;
+}
+.leaderboard-empty {
+  margin: 4px 0 8px;
+  font: 700 10px monospace;
+}
