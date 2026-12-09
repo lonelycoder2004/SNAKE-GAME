@@ -20,6 +20,7 @@ test("boot screen leads to the Nokia main menu", async ({ page }) => {
   await expect(page.locator("#game-over-title")).toBeHidden();
   await expect(page.locator("#game-over-score")).toBeHidden();
   await expect(page.locator("#game-over-high")).toBeHidden();
+  await expect(page.locator("#game-over-leaderboard-button")).toBeVisible();
 });
 
 test("main menu and difficulty can be controlled with keyboard", async ({ page }) => {
@@ -56,6 +57,18 @@ test("selecting a difficulty changes the menu and keeps the game ready", async (
   await expect(page.locator("#pause")).toBeHidden();
 });
 
+test("leaderboard icon is on the start screen, not during gameplay", async ({ page }) => {
+  await selectLevel(page);
+  await expect(page.locator("#game-over-leaderboard-button")).toBeVisible();
+  await page.locator("#game-over-leaderboard-button").click();
+  await expect(page.locator("#leaderboard")).toBeVisible();
+  await page.locator("#leaderboard-back").click();
+  await expect(page.locator("#difficulty")).toBeVisible();
+
+  await page.locator("#start").click();
+  await expect(page.locator("#game-over-leaderboard-button")).toBeHidden();
+});
+
 test("start, pause and resume work", async ({ page }) => {
   await selectLevel(page, "low");
   await page.locator("#start").click();
@@ -77,8 +90,8 @@ test("gameplay leaderboard pauses and resumes the current game", async ({ page }
   await selectLevel(page, "low");
   await page.locator("#start").click();
 
-  await expect(page.locator("#leaderboard-button")).toBeVisible();
-  await page.locator("#leaderboard-button").click();
+  await expect(page.locator("#game-over-leaderboard-button")).toBeHidden();
+  await page.keyboard.press("l");
   await expect(page.locator("#leaderboard")).toBeVisible();
   await expect(page.locator("#pause")).toHaveText("RESUME");
   await expect(page.locator("#message")).toHaveText("PAUSED");
@@ -132,6 +145,7 @@ test("game over asks for difficulty again before the next game", async ({ page }
   await expect(page.locator("#game-over-title")).toHaveText("GAME OVER");
   await expect(page.locator("#final-score")).toHaveText("0000");
   await expect(page.locator("#final-high-score")).toHaveText("0000");
+  await expect(page.locator("#game-over-leaderboard-button")).toBeVisible();
 
   await page.locator('[data-level="low"]').click();
   await expect(page.locator("#difficulty")).toBeHidden();
