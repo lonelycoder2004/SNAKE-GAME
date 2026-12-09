@@ -104,6 +104,7 @@ canvas {
   left: 8px;
   right: 8px;
   display: flex;
+  align-items: center;
   justify-content: space-between;
   color: var(--pixel);
   font: 700 10px monospace;
@@ -112,6 +113,38 @@ canvas {
 }
 
 .status strong { font-weight: 700; }
+
+.leaderboard-button {
+  width: 16px;
+  height: 16px;
+  margin: -2px 0 0 2px;
+  padding: 0;
+  border: 1px solid var(--pixel);
+  background: var(--lcd);
+  color: var(--pixel);
+  font: 700 9px/14px monospace;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.leaderboard-button::before {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 8px;
+  margin: 2px auto 0;
+  border: 1px solid currentColor;
+  box-shadow: 2px 2px 0 -1px var(--pixel);
+}
+
+.leaderboard-button:active,
+.leaderboard-button:focus-visible {
+  background: var(--pixel);
+  color: var(--lcd);
+  outline: none;
+}
 
 .message {
   position: absolute;
@@ -268,7 +301,6 @@ canvas {
   );
 }
 
-
 .difficulty {
   position: absolute;
   inset: 0;
@@ -399,12 +431,10 @@ canvas {
   100% { transform: scaleX(1); opacity: 0; }
 }
 
-
 /* The hidden attribute must win over the difficulty panel's display:flex. */
 .difficulty[hidden] {
   display: none;
 }
-
 
 .auth-panel {
   display: flex;
@@ -455,8 +485,10 @@ canvas {
   color: var(--pixel);
   font-family: monospace;
 }
+
 .main-menu[hidden],
 .leaderboard[hidden] { display: none; }
+
 .menu-title,
 .leaderboard-title {
   margin-bottom: 7px;
@@ -464,6 +496,7 @@ canvas {
   font-weight: 700;
   letter-spacing: 1px;
 }
+
 .menu-item {
   width: 130px;
   border: 1px solid var(--pixel);
@@ -473,6 +506,7 @@ canvas {
   font: 700 11px monospace;
   cursor: pointer;
 }
+
 .menu-item.selected,
 .menu-item:hover,
 .menu-item:focus-visible {
@@ -480,6 +514,7 @@ canvas {
   color: var(--lcd);
   outline: none;
 }
+
 .leaderboard-empty {
   margin: 4px 0 8px;
   font: 700 10px monospace;
