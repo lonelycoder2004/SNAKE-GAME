@@ -504,39 +504,19 @@ canvas {
   position: absolute;
   top: 6px;
   right: 6px;
-  width: 18px;
-  height: 18px;
+  width: auto;
+  height: auto;
   margin: 0;
   padding: 0;
   border: 0;
   background: transparent;
   color: var(--pixel);
+  font: 700 9px monospace;
+  letter-spacing: .3px;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-}
-
-.game-over-leaderboard::before {
-  content: "";
-  position: absolute;
-  left: 3px;
-  bottom: 3px;
-  width: 3px;
-  height: 6px;
-  background: currentColor;
-  box-shadow:
-    5px -3px 0 currentColor,
-    10px -7px 0 currentColor;
-}
-
-.game-over-leaderboard::after {
-  content: "";
-  position: absolute;
-  left: 2px;
-  bottom: 2px;
-  width: 13px;
-  height: 1px;
-  background: currentColor;
+  box-shadow: none;
 }
 
 .game-over-leaderboard:active,
