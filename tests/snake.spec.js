@@ -22,7 +22,6 @@ test("boot screen leads to the Nokia main menu", async ({ page }) => {
   await expect(page.locator("#game-over-high")).toBeHidden();
 });
 
-
 test("main menu and difficulty can be controlled with keyboard", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#main-menu")).toBeVisible({ timeout: 3000 });
@@ -67,12 +66,35 @@ test("start, pause and resume work", async ({ page }) => {
   await expect(page.locator("#pause")).toHaveText("RESUME");
   await expect(page.locator("#message")).toHaveText("PAUSED");
 
-  // Verify resume, then pause immediately again to avoid wall-timing races.
   await page.locator("#pause").click();
   await expect(page.locator("#pause")).toHaveText("PAUSE");
   await page.locator("#pause").click();
   await expect(page.locator("#pause")).toHaveText("RESUME");
   await expect(page.locator("#message")).toHaveText("PAUSED");
+});
+
+test("gameplay leaderboard pauses and resumes the current game", async ({ page }) => {
+  await selectLevel(page, "low");
+  await page.locator("#start").click();
+
+  await expect(page.locator("#leaderboard-button")).toBeVisible();
+  await page.locator("#leaderboard-button").click();
+  await expect(page.locator("#leaderboard")).toBeVisible();
+  await expect(page.locator("#pause")).toHaveText("RESUME");
+  await expect(page.locator("#message")).toHaveText("PAUSED");
+
+  await page.locator("#leaderboard-back").click();
+  await expect(page.locator("#leaderboard")).toBeHidden();
+  await expect(page.locator("#pause")).toHaveText("PAUSE");
+  await expect(page.locator("#message")).toBeHidden();
+
+  await page.keyboard.press("l");
+  await expect(page.locator("#leaderboard")).toBeVisible();
+  await expect(page.locator("#pause")).toHaveText("RESUME");
+
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#leaderboard")).toBeHidden();
+  await expect(page.locator("#pause")).toHaveText("PAUSE");
 });
 
 test("keyboard controls do not crash the game", async ({ page }) => {
