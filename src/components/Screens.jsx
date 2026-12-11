@@ -144,7 +144,7 @@ const CLOUD_TEXT = {
   saving: "SAVING…",
   saved: "SAVED ONLINE ✓",
   kept: "ONLINE BEST KEPT",
-  "signed-out": "SIGN IN TO SAVE",
+  "signed-out": "SIGN IN FIRST TO SAVE",
   error: "COULD NOT SAVE",
   none: ""
 };

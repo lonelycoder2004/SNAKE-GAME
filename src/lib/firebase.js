@@ -1,4 +1,5 @@
 import { initializeApp } from "firebase/app";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
 import {
   getAuth,
   GoogleAuthProvider,
@@ -19,6 +20,7 @@ import {
   query,
   setDoc,
   where,
+  writeBatch,
   serverTimestamp
 } from "firebase/firestore";
 
@@ -32,7 +34,20 @@ const firebaseConfig = {
   appId: "1:646280789824:web:631d1b03bd301fccfec4a5"
 };
 
+// reCAPTCHA Enterprise (Cloud Fraud Defense) site key for Firebase App Check (public, like the config above).
+// Leave empty to skip App Check. Do not turn on enforcement in the console until this is set and deployed.
+const RECAPTCHA_SITE_KEY = "6LfbEEUuAAAAACYQ5vnBiTeTPGjHad9bv-Syqjwl";
+
 const app = initializeApp(firebaseConfig);
+
+if (RECAPTCHA_SITE_KEY) {
+  // On localhost, print a debug token to the console; register it in Firebase Console > App Check.
+  if (import.meta.env.DEV) self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+  initializeAppCheck(app, {
+    provider: new ReCaptchaEnterpriseProvider(RECAPTCHA_SITE_KEY),
+    isTokenAutoRefreshEnabled: true
+  });
+}
 export const auth = getAuth(app);
 const db = getFirestore(app);
 const provider = new GoogleAuthProvider();
@@ -80,12 +95,23 @@ export async function fetchBest(uid) {
   return snap.exists() ? Number(snap.data().score || 0) : 0;
 }
 
+/**
+ * Records when a game starts, using the server's clock. firestore.rules only accept a score
+ * that could have been earned in the time since then, so a made-up score can't be posted instantly.
+ */
+export async function startSession(user) {
+  await setDoc(doc(db, "sessions", user.uid), { startedAt: serverTimestamp() });
+}
+
 /** Saves the score if it beats the player's cloud best. Returns { saved, best }. */
 export async function submitScore(user, score) {
-  const ref = doc(db, "leaderboard", user.uid);
   const best = await fetchBest(user.uid);
   if (score <= best) return { saved: false, best };
+  // The score and the session are written together: the session is used up, so it can't be reused.
   // A full overwrite (no merge) also drops the old `email` field older versions stored.
-  await setDoc(ref, { uid: user.uid, displayName: publicName(user), score, updatedAt: serverTimestamp() });
+  const batch = writeBatch(db);
+  batch.set(doc(db, "leaderboard", user.uid), { uid: user.uid, displayName: publicName(user), score, updatedAt: serverTimestamp() });
+  batch.delete(doc(db, "sessions", user.uid));
+  await batch.commit();
   return { saved: true, best: score };
 }

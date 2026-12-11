@@ -44,7 +44,7 @@ export default function App() {
   const ctl = useRef(null);
   const runStartBest = useRef(0);
   const cheeredBest = useRef(false);
-  const pendingScore = useRef(0);
+  const sessionOk = useRef(false);
 
   // ---- settings ------------------------------------------------------------
   const updateSettings = useCallback(patch => {
@@ -112,11 +112,6 @@ export default function App() {
         setUser(u);
         setAuthBusy(false);
         refreshMine(u);
-        if (u && pendingScore.current) {
-          const value = pendingScore.current;
-          pendingScore.current = 0;
-          submit(u, value);
-        }
       });
     }).catch(err => {
       console.error("Firebase failed to load:", err);
@@ -183,10 +178,9 @@ export default function App() {
         setScreen("over");
         setCursor(0);
         setBonus(false);
-        if (e.score > 0) {
-          if (user) submit(user, e.score);
-          else pendingScore.current = e.score;
-        }
+        // Only games started while signed in have a session, so only those can be posted.
+        if (e.score > 0 && user && sessionOk.current) submit(user, e.score);
+        else if (e.score > 0 && user) setResult(r => r && { ...r, cloud: "error" });
         break;
       }
       default:
@@ -220,7 +214,13 @@ export default function App() {
     updateSettings({ level });
     runStartBest.current = best;
     cheeredBest.current = false;
-    pendingScore.current = 0;
+    sessionOk.current = false;
+    if (user) {
+      loadCloud()
+        .then(api => api.startSession(user))
+        .then(() => { sessionOk.current = true; })
+        .catch(err => console.error("Starting session failed:", err));
+    }
     setScore(0);
     setBonus(false);
     setResult(null);

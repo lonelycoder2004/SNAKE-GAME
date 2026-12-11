@@ -8,6 +8,16 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // One game session per player: when their current game started, by the server's clock.
+    match /sessions/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['startedAt'])
+        && request.resource.data.startedAt == request.time;
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+
     // Public leaderboard: one document per player, readable by anyone.
     // No email is stored here any more; the client writes a full document (no merge),
     // so older documents lose their `email` field the next time the player sets a best.
@@ -25,15 +35,30 @@ service cloud.firestore {
           && d.updatedAt == request.time;
       }
 
+      // The score must be possible in the time since this player's game started.
+      // Real play tops out far below 100 points a second (15 per bite on Hard, plus bonus critters).
+      // Sessions expire after 3 hours and are used up by the write below, so each one counts once.
+      function plausibleScore() {
+        let path = /databases/$(database)/documents/sessions/$(userId);
+        let started = get(path).data.startedAt;
+        let seconds = (request.time.toMillis() - started.toMillis()) / 1000;
+        return exists(path)
+          && !existsAfter(path)
+          && seconds <= 3 * 60 * 60
+          && request.resource.data.score <= 100 * seconds;
+      }
+
       allow read: if true;
 
       allow create: if request.auth != null
         && request.auth.uid == userId
-        && validEntry();
+        && validEntry()
+        && plausibleScore();
 
       allow update: if request.auth != null
         && request.auth.uid == userId
         && validEntry()
+        && plausibleScore()
         && request.resource.data.score > resource.data.score;
 
       allow delete: if false;
