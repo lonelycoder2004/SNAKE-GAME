@@ -673,7 +673,13 @@ kbd {
   aspect-ratio: 1;
   border-radius: 50%;
   perspective: 60cqw;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
+/* Glyphs and OK cap are decoration: the whole pad is one touch area. */
+.rocker > span { pointer-events: none; }
 .rocker-ring {
   position: absolute;
   inset: 0;
@@ -692,10 +698,6 @@ kbd {
 .rocker.tilt-down .rocker-ring { transform: rotateX(-14deg); }
 .rocker.tilt-left .rocker-ring { transform: rotateY(-14deg); }
 .rocker.tilt-right .rocker-ring { transform: rotateY(14deg); }
-.rocker:has(.rocker-up:active) .rocker-ring { transform: rotateX(14deg); }
-.rocker:has(.rocker-down:active) .rocker-ring { transform: rotateX(-14deg); }
-.rocker:has(.rocker-left:active) .rocker-ring { transform: rotateY(-14deg); }
-.rocker:has(.rocker-right:active) .rocker-ring { transform: rotateY(14deg); }
 
 .rocker-btn {
   position: absolute;
@@ -718,7 +720,7 @@ kbd {
 .rocker-down { bottom: 0; left: 32%; }
 .rocker-left { left: 0; top: 32%; }
 .rocker-right { right: 0; top: 32%; }
-.rocker-btn.is-pressed, .rocker-btn:active { opacity: 1; transform: scale(0.88); }
+.rocker-btn.is-pressed { opacity: 1; transform: scale(0.88); }
 
 .rocker-ok {
   position: absolute;
@@ -741,16 +743,36 @@ kbd {
 }
 
 .soft-key.is-pressed, .soft-key:active,
-.rocker-ok.is-pressed, .rocker-ok:active {
+.rocker-ok.is-pressed {
   box-shadow: inset 0 0.8cqw 1.2cqw rgb(0 0 0 / 0.55);
 }
 .soft-l.is-pressed, .soft-l:active { transform: rotate(-9deg) translateY(-2.4cqw) scale(0.96); }
 .soft-r.is-pressed, .soft-r:active { transform: rotate(9deg) translateY(-2.4cqw) scale(0.96); }
-.rocker-ok.is-pressed, .rocker-ok:active { transform: scale(0.94); }
+.rocker-ok.is-pressed { transform: scale(0.94); }
 
 @media (hover: hover) {
-  .soft-key:hover, .rocker-ok:hover { filter: brightness(1.12); }
-  .rocker-btn:hover { opacity: 1; }
+  .soft-key:hover, .rocker:hover .rocker-ok { filter: brightness(1.12); }
+}
+
+/* While playing, touches on the handset steer the snake instead of scrolling the page. */
+.phone.is-playing { touch-action: none; }
+
+/* Touch screens: a much bigger pad, slimmer soft keys, larger arrows. */
+@media (pointer: coarse) {
+  .keypad {
+    grid-template-columns: 1fr 58cqw 1fr;
+    gap: 1.2cqw;
+    margin-top: 4.5cqw;
+  }
+  .soft-key { height: 11cqw; }
+  .soft-l, .soft-r { transform: translateY(-6cqw); }
+  .soft-l { border-radius: 4cqw 2cqw 6cqw 4cqw; transform: rotate(-6deg) translateY(-6cqw); }
+  .soft-r { border-radius: 2cqw 4cqw 4cqw 6cqw; transform: rotate(6deg) translateY(-6cqw); }
+  .soft-l.is-pressed, .soft-l:active { transform: rotate(-6deg) translateY(-5.4cqw) scale(0.96); }
+  .soft-r.is-pressed, .soft-r:active { transform: rotate(6deg) translateY(-5.4cqw) scale(0.96); }
+  .rocker-btn { font-size: 4.8cqw; opacity: 0.9; }
+  .rocker-ok { font-size: 3.6cqw; }
+  .phone-chin { margin-top: 3.5cqw; }
 }
 
 .phone-chin {

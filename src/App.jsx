@@ -358,7 +358,7 @@ export default function App() {
   };
 
   /** Single entry point for keyboard, phone keys and swipes. */
-  const handleIntent = (intent, { visual = true } = {}) => {
+  const handleIntent = (intent, { visual = true, touch = false } = {}) => {
     unlockAudio();
     if (visual) {
       const keyId = { space: "ok", back: "softL", pause: "softR" }[intent] || intent;
@@ -369,7 +369,10 @@ export default function App() {
     if (screen === "boot") return go("menu");
 
     if (screen === "play") {
-      if (["up", "down", "left", "right"].includes(intent)) return ctl.current.turn(intent);
+      if (["up", "down", "left", "right"].includes(intent)) {
+        if (touch) vibrate(8, settings.vibration); // tiny tick so you feel every turn
+        return ctl.current.turn(intent);
+      }
       if (["ok", "space", "pause", "softR", "back", "softL"].includes(intent)) return pauseGame();
       if (intent === "leaderboard") return openLeaderboard("play");
       return;
@@ -474,8 +477,9 @@ export default function App() {
             pressed={pressed}
             shake={shake}
             dim={screen === "paused"}
-            onKey={id => intentRef.current(id, { visual: false })}
-            onSwipe={dir => intentRef.current(dir)}
+            playing={screen === "play"}
+            onKey={id => intentRef.current(id, { visual: false, touch: true })}
+            onSwipe={dir => intentRef.current(dir, { touch: true })}
           >
             {screen === "boot" && <BootScreen brand={BRAND} />}
             {screen === "menu" && <MenuScreen {...listProps} best={best} />}

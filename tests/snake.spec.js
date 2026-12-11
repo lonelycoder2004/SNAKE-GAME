@@ -81,12 +81,28 @@ test("leaderboard during a game pauses and returns to the pause menu", async ({ 
   await expect(page.getByTestId("screen-paused")).toBeVisible();
 });
 
-test("rocker buttons steer without crashing", async ({ page }) => {
+test("direction pad: the whole pad is a target and sliding changes direction", async ({ page }) => {
   await startLevel(page);
-  for (const dir of ["up", "left", "down", "right"]) {
-    await page.locator(`[data-dir="${dir}"]`).dispatchEvent("pointerdown");
-  }
+  const pad = page.getByTestId("rocker");
+  const box = await pad.boundingBox();
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  // Press near the top edge, well away from the arrow glyph.
+  await page.mouse.move(cx - box.width * 0.2, cy - box.height * 0.4);
+  await page.mouse.down();
+  await expect(pad).toHaveClass(/tilt-up/);
+  // Slide round to the left without lifting.
+  await page.mouse.move(cx - box.width * 0.42, cy + box.height * 0.05, { steps: 4 });
+  await expect(pad).toHaveClass(/tilt-left/);
+  await page.mouse.up();
+  await expect(pad).not.toHaveClass(/tilt-left/);
   await expect(page.getByTestId("score")).toHaveText("0000");
+});
+
+test("direction pad centre is OK (pauses the game)", async ({ page }) => {
+  await startLevel(page, "low");
+  await page.getByTestId("rocker").click();
+  await expect(page.getByTestId("screen-paused")).toBeVisible();
 });
 
 test("hitting the wall shows game over with retry options", async ({ page }) => {
