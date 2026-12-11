@@ -8,3 +8,9 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Build & deps
+node_modules/
+dist/
+test-results/
+playwright-report/
