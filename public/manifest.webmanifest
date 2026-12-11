@@ -1,6 +1,7 @@
 {
-  "name": "Snake: retro handheld",
-  "short_name": "Snake",
+  "name": "Retro Snake Game",
+  "description": "A classic handheld-style Snake game with a pixel LCD, bonus critters, themes and a global leaderboard.",
+  "short_name": "Retro Snake",
   "start_url": "./",
   "display": "standalone",
   "orientation": "portrait",

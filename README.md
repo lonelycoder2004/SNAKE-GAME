@@ -1,4 +1,4 @@
-# 🐍 Snake: retro handheld
+# 🐍 Retro Snake Game
 
 > ## 🎮 [PLAY THE GAME](https://lonelycoder2004.github.io/SNAKE-GAME/)
 >

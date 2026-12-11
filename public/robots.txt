@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lonelycoder2004.github.io/SNAKE-GAME/sitemap.xml

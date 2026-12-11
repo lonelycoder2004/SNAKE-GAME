@@ -13,7 +13,8 @@ import { loadBest, saveBest, loadSettings, saveSettings, THEMES, SHELLS } from "
 // Firebase is ~600 KB: load it after first paint so the game boots instantly.
 const loadCloud = () => import("./lib/firebase.js");
 
-export const BRAND = "SNAKE";
+export const BRAND = "SNAKE"; // short name printed on the handset
+export const APP_NAME = "Retro Snake Game";
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const canVibrate = typeof navigator !== "undefined" && "vibrate" in navigator;
@@ -443,7 +444,7 @@ export default function App() {
       <header className="topbar">
         <div className="logo">
           <span className="logo-mark" aria-hidden="true" />
-          <span>{BRAND}</span>
+          <span>{APP_NAME}</span>
         </div>
         <div className="topbar-actions">
           <button
@@ -463,7 +464,7 @@ export default function App() {
       </header>
 
       <main className="stage">
-        <h1 className="sr-only">{BRAND}: a retro handheld snake game</h1>
+        <h1 className="sr-only">{APP_NAME}: play classic Snake online free</h1>
         <div className="phone-wrap">
           <Phone
             brand={BRAND}
@@ -507,9 +508,6 @@ export default function App() {
         </aside>
       </main>
 
-      <footer className="footer">
-        Made with React · <a href="https://github.com/lonelycoder2004/SNAKE-GAME">Source on GitHub</a>
-      </footer>
     </div>
   );
 }
